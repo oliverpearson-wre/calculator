@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WRE Property Investment Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',sans-serif;background:#f4f5f2;color:#39342C;min-width:900px}
+input,select,button{font-family:'Manrope',sans-serif}
+:root{
+  --g:#00823A;--gd:#005f2a;--gl:#eaf4ee;--gm:#b8ddc8;
+  --ow:#EAECE8;--dk:#39342C;--ye:#F5C800;--mu:#6B7280;
+  --bd:#D1D5C8;--rd:#C0392B;--rdl:#fdecea;--wh:#fff
+}
+
+/* TOPBAR */
+.topbar{background:var(--wh);border-bottom:2px solid var(--ow);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.logo-wrap{display:flex;align-items:center;gap:14px}
+.logo-img{height:30px;width:auto}
+.topbar-tag{font-size:10.5px;font-weight:600;color:var(--mu);letter-spacing:.03em}
+.cta-top{background:var(--ye);color:var(--dk);font-size:12px;font-weight:700;padding:8px 18px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;display:inline-block}
+.cta-top:hover{background:#e0b500}
+
+/* TABS */
+.tabbar{background:var(--wh);border-bottom:2px solid var(--ow);padding:0 28px;display:flex;position:sticky;top:54px;z-index:99}
+.tab{padding:13px 18px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:none;color:var(--mu);border-bottom:2.5px solid transparent;margin-bottom:-2px;letter-spacing:.04em;text-transform:uppercase;transition:color .15s}
+.tab.on{color:var(--g);border-bottom-color:var(--g)}
+.tab:hover:not(.on){color:var(--dk)}
+
+/* PAGES */
+.pg{display:none;padding:20px 28px;max-width:1400px}.pg.on{display:block}
+
+/* METRIC BAR */
+.mbar{display:grid;gap:10px;margin-bottom:18px}
+.m5{grid-template-columns:repeat(5,1fr)}
+.m6{grid-template-columns:repeat(6,1fr)}
+.m4{grid-template-columns:repeat(4,1fr)}
+.mc{background:var(--wh);border:1.5px solid var(--ow);border-radius:10px;padding:14px 16px}
+.mc.hi{background:var(--g);border-color:var(--g)}
+.mc.wa{background:#fffbea;border-color:#e0ab00}
+.mc.da{background:var(--rdl);border-color:#e8a09a}
+.mc-l{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.mc.hi .mc-l{color:rgba(255,255,255,.65)}
+.mc-v{font-size:22px;font-weight:800;color:var(--dk);letter-spacing:-.02em;line-height:1}
+.mc.hi .mc-v{color:#fff}
+.mc-v.pos{color:var(--g)}.mc-v.neg{color:var(--rd)}.mc-v.wa{color:#7a5600}
+.mc-s{font-size:10px;color:var(--mu);margin-top:4px}
+.mc.hi .mc-s{color:rgba(255,255,255,.6)}
+
+/* 2-COL LAYOUT */
+.lay2{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--wh);border:1.5px solid var(--ow);border-radius:10px;overflow:hidden}
+.ph{padding:11px 14px;border-bottom:1px solid var(--ow);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.ph-title{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--g)}
+.ph-arr{font-size:12px;color:var(--mu);transition:transform .2s;display:inline-block;line-height:1}
+.ph-arr.open{transform:rotate(180deg)}
+.pb{padding:14px}
+.pb.closed{display:none}
+
+/* FIELDS */
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.flabel{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.flabel span{font-size:10.5px;font-weight:600;color:var(--dk)}
+.hint{font-size:9.5px;color:var(--mu);margin-top:3px;line-height:1.4}
+.iw{display:flex;align-items:stretch;border:1.5px solid var(--bd);border-radius:6px;overflow:hidden;background:#fff;transition:border-color .15s}
+.iw:focus-within{border-color:var(--g)}
+.ipre,.isuf{background:var(--g);color:#fff;padding:0 9px;font-size:11px;font-weight:700;display:flex;align-items:center;flex-shrink:0}
+.iw input,.iw select{border:none;background:transparent;padding:0 8px;height:32px;font-size:12.5px;font-weight:500;color:var(--dk);width:100%;outline:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+/* INFO TOOLTIP */
+.ii{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--bd);color:var(--mu);font-size:8px;font-weight:700;cursor:pointer;flex-shrink:0;position:relative;font-style:normal;line-height:1;user-select:none}
+.ii:hover{background:var(--g);color:#fff}
+.ii .tip{display:none;position:absolute;left:18px;top:50%;transform:translateY(-50%);background:var(--dk);color:#fff;font-size:10px;font-weight:500;line-height:1.5;padding:8px 11px;border-radius:7px;width:210px;z-index:999;pointer-events:none;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.ii .tip::before{content:'';position:absolute;left:-5px;top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:var(--dk);border-left:0}
+.ii:hover .tip{display:block}
+
+/* CONTENT / CARDS */
+.content{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--wh);border:1.5px solid var(--ow);border-radius:10px;padding:16px}
+.card-title{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:13px;display:flex;align-items:center;gap:6px}
+
+/* BREAKDOWN ROWS */
+.brow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--ow)}
+.brow:last-child{border-bottom:none}
+.brow.tot{padding-top:9px;margin-top:4px;border-top:2px solid var(--ow);border-bottom:none}
+.bn{font-size:11.5px;color:var(--mu);display:flex;align-items:center;gap:5px}
+.bv{font-size:11.5px;font-weight:600;color:var(--dk)}
+.bv.inc{color:var(--g)}.bv.cst{color:var(--rd)}
+.brow.tot .bn{font-size:13px;font-weight:700;color:var(--dk)}
+.brow.tot .bv{font-size:14px}
+
+/* EQUITY */
+.eq3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.eqc{background:var(--ow);border-radius:7px;padding:10px 12px}
+.eqc .el{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-bottom:4px}
+.eqc .ev{font-size:18px;font-weight:800;color:var(--dk)}
+.eqc .ev.pos{color:var(--g)}
+.pbar-wrap{margin:8px 0}
+.pbar-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--mu);margin-bottom:4px}
+.pbar{height:6px;background:var(--ow);border-radius:3px;overflow:hidden}
+.pbar-f{height:100%;border-radius:3px;background:var(--g);transition:width .4s}
+.pbar-f.wa{background:#d4a900}.pbar-f.da{background:var(--rd)}
+
+/* 2-col card grid */
+.card-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* STRESS */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sc{border-radius:8px;padding:11px 13px;border:1.5px solid var(--ow)}
+.sc.ok{background:var(--gl);border-color:var(--gm)}
+.sc.wa{background:#fffbea;border-color:#e0ab00}
+.sc.da{background:var(--rdl);border-color:#f0a0a0}
+.sc-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.sc.ok .sc-l{color:var(--g)}.sc.wa .sc-l{color:#7a5600}.sc.da .sc-l{color:var(--rd)}
+.sc-v{font-size:17px;font-weight:800}
+.sc.ok .sc-v{color:var(--g)}.sc.wa .sc-v{color:#7a5600}.sc.da .sc-v{color:var(--rd)}
+.sc-s{font-size:10px;color:var(--mu);margin-top:2px}
+
+/* RENO */
+.ri{border:1.5px solid var(--bd);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.ri.on{border-color:var(--g)}
+.rh{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;background:#fff}
+.ri.on .rh{background:var(--gl)}
+.rtog{width:32px;height:17px;border-radius:9px;background:var(--bd);position:relative;flex-shrink:0;transition:background .2s}
+.rtog.on{background:var(--g)}
+.rtog::after{content:'';position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+.rtog.on::after{left:18px}
+.rtitle{font-size:11.5px;font-weight:600;color:var(--dk);flex:1}
+.ri.on .rtitle{color:var(--gd)}
+.rbadge{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--ow);color:var(--mu);white-space:nowrap}
+.ri.on .rbadge{background:var(--gm);color:var(--gd)}
+.rb{display:none;padding:10px 12px;background:var(--gl);border-top:1px solid var(--gm)}
+.ri.on .rb{display:block}
+.rb-stats{font-size:10px;color:var(--mu);margin-top:6px}
+.rb-stats strong{color:var(--gd)}
+.add-reno{display:flex;align-items:center;gap:6px;background:none;border:1.5px dashed var(--bd);border-radius:8px;padding:9px 12px;width:100%;cursor:pointer;font-size:11.5px;font-weight:600;color:var(--mu);transition:all .15s;margin-top:6px}
+.add-reno:hover{border-color:var(--g);color:var(--g);background:var(--gl)}
+
+/* RENO COMPARE */
+.rcmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.rcmp{border-radius:9px;padding:13px 16px}
+.rcmp.base{background:var(--ow)}
+.rcmp.impr{background:var(--gl);border:1.5px solid var(--gm)}
+.rcmp-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-bottom:5px}
+.rcmp.impr .rcmp-l{color:var(--g)}
+.rcmp-v{font-size:22px;font-weight:800;color:var(--dk)}
+.rcmp.impr .rcmp-v{color:var(--g)}
+.rcmp-s{font-size:10px;color:var(--mu);margin-top:2px}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:9.5px;font-weight:700}
+.badge.pos{background:var(--gl);color:var(--g)}.badge.neg{background:var(--rdl);color:var(--rd)}.badge.neu{background:var(--ow);color:var(--mu)}
+
+/* DISCLAIMER */
+.disc{background:var(--ow);border-left:3px solid var(--g);border-radius:0 6px 6px 0;padding:9px 12px;font-size:10px;color:var(--mu);margin-top:12px;line-height:1.6}
+.disc strong{color:var(--dk)}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:7px 9px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);border-bottom:1.5px solid var(--ow)}
+td{padding:8px 9px;border-bottom:1px solid var(--ow);color:var(--dk);font-weight:500}
+tr:last-child td{border-bottom:none}
+td.g{color:var(--g);font-weight:600}td.r{color:var(--rd);font-weight:600}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;margin-top:10px;font-size:10px;color:var(--mu)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend-line{width:14px;height:3px;display:inline-block;border-radius:2px}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%}
+
+/* FOOTER */
+footer{text-align:center;padding:24px 28px;font-size:10px;color:var(--mu);border-top:1px solid var(--ow);margin-top:20px}
+footer a{color:var(--g);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-wrap">
+    <img class="logo-img" src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAPoA+gDASIAAhEBAxEB/8QAHQABAQACAgMBAAAAAAAAAAAAAAgGBwQFAQIJA//EAD8QAQABAwMBBAYIBQQBBQEBAAABAgMEBQYRIQcIEnETFDFhgYIWIkFRVpGU0iMyQkOSFSRSsWIzcqGisjRT/8QAGwEBAAIDAQEAAAAAAAAAAAAAAAQFAwYHAQL/xAAyEQEAAQMCBAQFBAICAwAAAAAAAQIDBBESBSExQQYUUXETFlORsYHB0fBh8SIyQqHh/9oADAMBAAIRAxEAPwCywAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//2Q==" alt="Waikato Real Estate">
+  </div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="topbar-tag">Better Returns. Fewer Problems. Less Stress.</span>
+    <a class="cta-top" href="https://wre.co.nz" target="_blank">Get a free appraisal →</a>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabbar">
+  <button class="tab on" onclick="showTab('cashflow',this)">Cashflow</button>
+  <button class="tab" onclick="showTab('reno',this)">Renovations</button>
+  <button class="tab" onclick="showTab('growth',this)">Capital Growth</button>
+  <button class="tab" onclick="showTab('stress',this)">Stress Test</button>
+  <button class="tab" onclick="showTab('returns',this)">Total Return</button>
+</div>
+
+<!-- ====== CASHFLOW ====== -->
+<div id="tab-cashflow" class="pg on">
+  <div class="mbar m5">
+    <div class="mc hi"><div class="mc-l">Weekly cashflow</div><div class="mc-v" id="h-weekly">–</div><div class="mc-s" id="h-wsub">after all expenses</div></div>
+    <div class="mc"><div class="mc-l">Annual cashflow</div><div class="mc-v" id="h-annual">–</div><div class="mc-s">net of all costs</div></div>
+    <div class="mc"><div class="mc-l">Gross yield</div><div class="mc-v" id="h-gy">–</div><div class="mc-s">rent ÷ purchase price</div></div>
+    <div class="mc"><div class="mc-l">Net yield</div><div class="mc-v" id="h-ny">–</div><div class="mc-s">after all expenses</div></div>
+    <div class="mc"><div class="mc-l">Break-even rent</div><div class="mc-v" id="h-be">–</div><div class="mc-s">/ week to cover all costs</div></div>
+  </div>
+  <div class="lay2">
+    <div class="sidebar">
+      <div class="panel">
+        <div class="ph" onclick="tog('p1')"><div class="ph-title">Property & Finance</div><span class="ph-arr open" id="a-p1">▾</span></div>
+        <div class="pb" id="p1">
+          <div class="field">
+            <div class="flabel"><span>Property price</span><i class="ii">i<span class="tip">The full purchase price. Used to calculate yields, equity and LVR.</span></i></div>
+            <div class="iw"><span class="ipre">$</span><input type="number" id="propPrice" value="700000" oninput="calc()"></div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span>Mortgage amount</span><i class="ii">i<span class="tip">Amount borrowed. The difference between this and the purchase price is your deposit / equity.</span></i></div>
+            <div class="iw"><span class="ipre">$</span><input type="number" id="mortAmt" value="400000" oninput="calc()"></div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span>Rent per week</span><i class="ii">i<span class="tip">Expected weekly rental income. WRE can provide a free market appraisal.</span></i></div>
+            <div class="iw"><span class="ipre">$</span><input type="number" id="rentWk" value="650" oninput="calc()"></div>
+          </div>
+          <div class="g2">
+            <div class="field">
+              <div class="flabel"><span>Interest rate</span><i class="ii">i<span class="tip">Your mortgage interest rate. Use the Stress Test tab to see your buffer.</span></i></div>
+              <div class="iw"><input type="number" id="intRate" value="5" step="0.1" oninput="calc()"><span class="isuf">%</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Loan type</span><i class="ii">i<span class="tip">Interest Only: lower repayments, no principal reduction. P&amp;I: repays principal over time, builds equity faster.</span></i></div>
+              <div class="iw"><select id="mortType" onchange="calc()"><option value="io">Interest only</option><option value="pi">P &amp; I</option></select></div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="flabel"><span>Mortgage term</span><i class="ii">i<span class="tip">Loan term in years. Only affects P&amp;I repayment calculations.</span></i></div>
+            <div class="iw"><input type="number" id="mortTerm" value="30" oninput="calc()"><span class="isuf">years</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph" onclick="tog('p2')"><div class="ph-title">Operating Costs</div><span class="ph-arr open" id="a-p2">▾</span></div>
+        <div class="pb" id="p2">
+          <div class="g2">
+            <div class="field">
+              <div class="flabel"><span>Vacancy</span><i class="ii">i<span class="tip">Weeks per year the property is empty between tenancies. 1–2 weeks is typical with good management.</span></i></div>
+              <div class="iw"><input type="number" id="vacancy" value="1" oninput="calc()"><span class="isuf">wks</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Mgmt fee</span><i class="ii">i<span class="tip">WRE charges 8.25% + GST — an all-inclusive rate with no hidden fees.</span></i></div>
+              <div class="iw"><input type="number" id="propMgmt" value="8.25" step="0.05" oninput="calc()"><span class="isuf">%</span></div>
+              <div class="hint">+ GST</div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Tenant sourcing</span><i class="ii">i<span class="tip">WRE charges 1 week's rent + GST to find a new tenant.</span></i></div>
+              <div class="iw"><input type="number" id="tenantSrc" value="1" step="0.5" oninput="calc()"><span class="isuf">wks</span></div>
+              <div class="hint">weeks rent + GST</div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Maintenance</span><i class="ii">i<span class="tip">Annual repairs budget. Rule of thumb: 0.5–1% of property value per year.</span></i></div>
+              <div class="iw"><span class="ipre">$</span><input type="number" id="maint" value="1000" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Rates</span><i class="ii">i<span class="tip">Annual council rates for the property.</span></i></div>
+              <div class="iw"><span class="ipre">$</span><input type="number" id="rates" value="2500" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Insurance</span><i class="ii">i<span class="tip">Landlord insurance covering the building and liability. Separate from contents insurance.</span></i></div>
+              <div class="iw"><span class="ipre">$</span><input type="number" id="insure" value="1800" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Body corp</span><i class="ii">i<span class="tip">Body corporate / residents association fees. Enter 0 for standalone houses.</span></i></div>
+              <div class="iw"><span class="ipre">$</span><input type="number" id="bcorp" value="0" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Accounting</span><i class="ii">i<span class="tip">Annual accountant fees for rental tax returns. Typically 00–00/yr per property.</span></i></div>
+              <div class="iw"><span class="ipre">$</span><input type="number" id="acctg" value="500" oninput="calc()"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph" onclick="tog('p3')"><div class="ph-title">Growth &amp; Projection Assumptions</div><span class="ph-arr open" id="a-p3">▾</span></div>
+        <div class="pb" id="p3">
+          <div class="g2">
+            <div class="field">
+              <div class="flabel"><span>Capital growth rate</span><i class="ii">i<span class="tip">Expected annual property value growth. NZ historical average ~5–7% p.a. but varies by region and market cycle.</span></i></div>
+              <div class="iw"><input type="number" id="growthRate" value="3.5" step="0.5" oninput="calc()"><span class="isuf">%</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Hold period</span><i class="ii">i<span class="tip">How many years you plan to hold the property. Affects total return and equity projections.</span></i></div>
+              <div class="iw"><input type="number" id="holdYrs" value="10" oninput="calc()"><span class="isuf">yrs</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Rental inflation</span><i class="ii">i<span class="tip">Expected annual rent increase. Used in scenario projections. NZ average ~2–3% p.a.</span></i></div>
+              <div class="iw"><input type="number" id="rentInflation" value="2.5" step="0.5" oninput="calc()"><span class="isuf">%</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Cost inflation</span><i class="ii">i<span class="tip">Expected annual increase in operating costs (rates, insurance, maintenance etc).</span></i></div>
+              <div class="iw"><input type="number" id="costInflation" value="2.5" step="0.5" oninput="calc()"><span class="isuf">%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <div class="card-title">Annual cashflow breakdown <span id="cf-badge"></span></div>
+        <div class="brow"><span class="bn">Rental income (52 weeks) <i class="ii">i<span class="tip">Weekly rent × 52 weeks. Vacancy is deducted below.</span></i></span><span class="bv inc" id="b-inc">–</span></div>
+        <div class="brow"><span class="bn">Vacancy loss <i class="ii">i<span class="tip">Lost rent during empty periods: weekly rent × vacancy weeks.</span></i></span><span class="bv cst" id="b-vac">–</span></div>
+        <div class="brow"><span class="bn">Property management (incl. GST) <i class="ii">i<span class="tip">Applied to effective rent collected (after vacancy) × management % × 1.15 GST.</span></i></span><span class="bv cst" id="b-pm">–</span></div>
+        <div class="brow"><span class="bn">Tenant sourcing (incl. GST) <i class="ii">i<span class="tip">1 week's rent × sourcing weeks × 1.15 GST.</span></i></span><span class="bv cst" id="b-ts">–</span></div>
+        <div class="brow"><span class="bn">Maintenance</span><span class="bv cst" id="b-ma">–</span></div>
+        <div class="brow"><span class="bn">Rates</span><span class="bv cst" id="b-ra">–</span></div>
+        <div class="brow"><span class="bn">Insurance</span><span class="bv cst" id="b-in">–</span></div>
+        <div class="brow"><span class="bn">Body corporate</span><span class="bv cst" id="b-bc">–</span></div>
+        <div class="brow"><span class="bn">Accounting</span><span class="bv cst" id="b-ac">–</span></div>
+        <div class="brow"><span class="bn">Mortgage repayment <i class="ii">i<span class="tip">Interest Only: mortgage × rate. P&amp;I: full amortised repayment over mortgage term.</span></i></span><span class="bv cst" id="b-mo">–</span></div>
+        <div class="brow tot"><span class="bn">Net annual cashflow</span><span class="bv" id="b-net">–</span></div>
+      </div>
+
+      <div class="card-grid2">
+        <div class="card">
+          <div class="card-title">Equity &amp; Leverage <i class="ii">i<span class="tip">Equity = property value minus mortgage. LVR = mortgage ÷ property price.</span></i></div>
+          <div class="eq3">
+            <div class="eqc"><div class="el">LVR</div><div class="ev" id="eq-lvr">–</div></div>
+            <div class="eqc"><div class="el">Equity</div><div class="ev pos" id="eq-eq">–</div></div>
+            <div class="eqc"><div class="el">Deposit</div><div class="ev" id="eq-dep">–</div></div>
+          </div>
+          <div class="pbar-wrap">
+            <div class="pbar-lbl"><span>Debt / value</span><span id="lvr-lbl">–</span></div>
+            <div class="pbar"><div class="pbar-f" id="lvr-bar" style="width:0%"></div></div>
+          </div>
+          <div class="brow" style="margin-top:8px"><span class="bn">Annual interest cost <i class="ii">i<span class="tip">Mortgage × interest rate. Usually the largest annual cost.</span></i></span><span class="bv" id="eq-int">–</span></div>
+          <div class="brow"><span class="bn">Mortgage cover ratio <i class="ii">i<span class="tip">Rental income ÷ interest cost. Above 1.25x is considered healthy by most lenders.</span></i></span><span class="bv" id="eq-mcr">–</span></div>
+          <div class="brow"><span class="bn">Break-even rent / week <i class="ii">i<span class="tip">Minimum weekly rent needed to cover all expenses and break even.</span></i></span><span class="bv" id="eq-be2">–</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">10-Year Snapshot <i class="ii">i<span class="tip">Rent grows at your rental inflation rate, costs at your cost inflation rate. Capital growth at your stated rate.</span></i></div>
+          <div class="brow"><span class="bn">Future property value</span><span class="bv pos" id="snap-fv">–</span></div>
+          <div class="brow"><span class="bn">Capital gain</span><span class="bv pos" id="snap-cg">–</span></div>
+          <div class="brow"><span class="bn">Cumulative net cashflow <i class="ii">i<span class="tip">Total net cashflow over 10 years with rent and cost inflation applied each year.</span></i></span><span class="bv" id="snap-cf">–</span></div>
+          <div class="brow"><span class="bn">Equity at year 10</span><span class="bv pos" id="snap-eq">–</span></div>
+          <div class="brow tot"><span class="bn">Total wealth created <i class="ii">i<span class="tip">Equity at exit plus cumulative cashflow — the total financial outcome of this investment.</span></i></span><span class="bv pos" id="snap-tw">–</span></div>
+          <div class="disc"><strong>Note:</strong> Projections are estimates only. Not financial advice. Consult a qualified adviser before investing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== RENOVATIONS ====== -->
+<div id="tab-reno" class="pg">
+  <div class="mbar m5">
+    <div class="mc hi"><div class="mc-l">Extra cashflow / week</div><div class="mc-v" id="rh-xwk">/bin/sh</div><div class="mc-s">from active improvements</div></div>
+    <div class="mc"><div class="mc-l">Total reno cost</div><div class="mc-v" id="rh-cost">/bin/sh</div><div class="mc-s">one-off investment</div></div>
+    <div class="mc"><div class="mc-l">Extra rent / year</div><div class="mc-v pos" id="rh-rg">/bin/sh</div><div class="mc-s">additional annual income</div></div>
+    <div class="mc"><div class="mc-l">Payback period</div><div class="mc-v" id="rh-pb">–</div><div class="mc-s">years to recover cost</div></div>
+    <div class="mc"><div class="mc-l">Reno ROI</div><div class="mc-v pos" id="rh-roi">–</div><div class="mc-s">annual return on spend</div></div>
+  </div>
+  <div class="lay2">
+    <div class="sidebar">
+      <div class="panel">
+        <div class="ph"><div class="ph-title">Select Improvements</div></div>
+        <div class="pb">
+          <p style="font-size:11px;color:var(--mu);margin-bottom:12px;line-height:1.6">Toggle improvements on to model their impact. Adjust cost and expected rent increase for your property.</p>
+          <div id="renoList"></div>
+          <button class="add-reno" onclick="addReno()">＋ Add custom improvement</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-title">Finance Reno Costs?</div></div>
+        <div class="pb">
+          <div class="g2">
+            <div class="field">
+              <div class="flabel"><span>Finance %</span><i class="ii">i<span class="tip">% of reno cost you borrow. Adds annual interest — increases payback period but preserves your cash.</span></i></div>
+              <div class="iw"><input type="number" id="renoPct" value="0" max="100" oninput="calcReno()"><span class="isuf">%</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel"><span>Loan rate</span><i class="ii">i<span class="tip">Interest rate on the renovation loan.</span></i></div>
+              <div class="iw"><input type="number" id="renoRate" value="5" step="0.1" oninput="calcReno()"><span class="isuf">%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-title">Base vs improved cashflow</div>
+        <div class="rcmp-grid">
+          <div class="rcmp base"><div class="rcmp-l">Base property</div><div class="rcmp-v" id="r-base-wk">–</div><div class="rcmp-s">per week</div></div>
+          <div class="rcmp impr"><div class="rcmp-l">With improvements</div><div class="rcmp-v" id="r-impr-wk">–</div><div class="rcmp-s">per week</div></div>
+        </div>
+        <div id="reno-bdown"><p style="font-size:11px;color:var(--mu);padding:6px 0">Toggle improvements on the left to see impact.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-title">ROI ranking — best improvements first <i class="ii">i<span class="tip">Ranked by annual ROI = extra annual rent ÷ reno cost. Higher means faster payback and better return on spend.</span></i></div>
+        <div id="reno-rank"><p style="font-size:11px;color:var(--mu)">Toggle improvements on the left to see rankings.</p></div>
+        <div class="disc"><strong>Note:</strong> Indicative only. Actual rent increases depend on property condition, location and market. WRE can provide an accurate rental appraisal.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== CAPITAL GROWTH ====== -->
+<div id="tab-growth" class="pg">
+  <div class="mbar m5">
+    <div class="mc hi"><div class="mc-l">Future value</div><div class="mc-v" id="gh-fv">–</div><div class="mc-s" id="gh-sub">–</div></div>
+    <div class="mc"><div class="mc-l">Capital gain</div><div class="mc-v pos" id="gh-cg">–</div><div class="mc-s">total appreciation</div></div>
+    <div class="mc"><div class="mc-l">Total return</div><div class="mc-v pos" id="gh-tr">–</div><div class="mc-s">on purchase price</div></div>
+    <div class="mc"><div class="mc-l">Annualised</div><div class="mc-v pos" id="gh-ann">–</div><div class="mc-s">per year</div></div>
+    <div class="mc"><div class="mc-l">Equity at exit</div><div class="mc-v pos" id="gh-eq">–</div><div class="mc-s">value minus mortgage</div></div>
+  </div>
+  <div class="lay2">
+    <div class="card">
+      <div class="card-title">Year-by-year <i class="ii">i<span class="tip">Assumes a consistent annual growth rate. In reality values fluctuate. Use as a planning guide, not a prediction.</span></i></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Year</th><th>Value</th><th>Capital gain</th><th>Equity</th><th>Annual growth</th></tr></thead><tbody id="growthTbody"></tbody></table></div>
+      <div class="disc"><strong>Note:</strong> Past performance is not indicative of future results.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Property value over time</div>
+      <div class="chart-wrap" style="height:340px"><canvas id="growthChart"></canvas></div>
+      <div class="legend">
+        <span><span class="legend-line" style="background:#00823A"></span>Property value</span>
+        <span><span class="legend-line" style="background:rgba(150,150,150,0.5)"></span>Purchase price</span>
+        <span><span class="legend-line" style="background:#d4a900"></span>Equity</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== STRESS TEST ====== -->
+<div id="tab-stress" class="pg">
+  <div class="mbar m6">
+    <div class="mc hi"><div class="mc-l">Current / week</div><div class="mc-v" id="st-cur">–</div><div class="mc-s" id="st-rl">at current rate</div></div>
+    <div class="mc wa"><div class="mc-l">Rate +1%</div><div class="mc-v wa" id="st-p1">–</div><div class="mc-s">/ week</div></div>
+    <div class="mc wa"><div class="mc-l">Rate +2%</div><div class="mc-v wa" id="st-p2">–</div><div class="mc-s">/ week</div></div>
+    <div class="mc da"><div class="mc-l">Rate +3%</div><div class="mc-v neg" id="st-p3">–</div><div class="mc-s">/ week</div></div>
+    <div class="mc"><div class="mc-l">Break-even rate</div><div class="mc-v" id="st-ber">–</div><div class="mc-s">max rate before loss</div></div>
+    <div class="mc"><div class="mc-l">Rate headroom</div><div class="mc-v pos" id="st-buf">–</div><div class="mc-s">above current rate</div></div>
+  </div>
+  <div class="lay2">
+    <div>
+      <div class="card">
+        <div class="card-title">Vacancy stress <i class="ii">i<span class="tip">Impact on cashflow if the property is empty for longer than expected.</span></i></div>
+        <div class="sg">
+          <div class="sc ok"><div class="sc-l">2 wks</div><div class="sc-v" id="sv-2">–</div><div class="sc-s">/week</div></div>
+          <div class="sc wa"><div class="sc-l">4 wks</div><div class="sc-v" id="sv-4">–</div><div class="sc-s">/week</div></div>
+          <div class="sc da"><div class="sc-l">8 wks</div><div class="sc-v" id="sv-8">–</div><div class="sc-s">/week</div></div>
+        </div>
+        <div class="card-title" style="margin-top:6px">Rent reduction <i class="ii">i<span class="tip">Impact if you had to reduce rent — e.g. to retain a tenant in a softer market.</span></i></div>
+        <div class="sg">
+          <div class="sc ok"><div class="sc-l">−5% rent</div><div class="sc-v" id="sr-5">–</div><div class="sc-s">/week</div></div>
+          <div class="sc wa"><div class="sc-l">−10% rent</div><div class="sc-v" id="sr-10">–</div><div class="sc-s">/week</div></div>
+          <div class="sc da"><div class="sc-l">−20% rent</div><div class="sc-v" id="sr-20">–</div><div class="sc-s">/week</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-title">Risk indicators</div>
+        <div id="risk-rows"></div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-title">Rate sensitivity — weekly cashflow <i class="ii">i<span class="tip">Weekly cashflow across interest rates from 2% to 12%. Dashed line = break-even.</span></i></div>
+        <div class="chart-wrap" style="height:240px"><canvas id="stressChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Combined stress scenarios <i class="ii">i<span class="tip">Weekly cashflow across common stress scenarios. Red = negative cashflow.</span></i></div>
+        <div class="chart-wrap" style="height:200px"><canvas id="stressBar"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== TOTAL RETURN ====== -->
+<div id="tab-returns" class="pg">
+  <div class="mbar m5">
+    <div class="mc hi"><div class="mc-l">Total return</div><div class="mc-v" id="tr-tot">–</div><div class="mc-s" id="tr-sub">cashflow + capital gain</div></div>
+    <div class="mc"><div class="mc-l">Capital gain</div><div class="mc-v pos" id="tr-cg">–</div><div class="mc-s">property appreciation</div></div>
+    <div class="mc"><div class="mc-l">Net cashflow (total)</div><div class="mc-v" id="tr-cf">–</div><div class="mc-s">cumulative over period</div></div>
+    <div class="mc"><div class="mc-l">ROI on price</div><div class="mc-v pos" id="tr-roi">–</div><div class="mc-s">total return %</div></div>
+    <div class="mc"><div class="mc-l">Cash-on-cash</div><div class="mc-v pos" id="tr-coc">–</div><div class="mc-s">return on deposit</div></div>
+  </div>
+  <div class="lay2">
+    <div class="card">
+      <div class="card-title">Return breakdown <i class="ii">i<span class="tip">Capital gain uses your stated growth rate. Cashflow uses your rental inflation and cost inflation rates.</span></i></div>
+      <div id="ret-breakdown"></div>
+      <div style="margin-top:16px">
+        <div class="card-title">Year-by-year detail</div>
+        <div style="overflow-x:auto;max-height:280px;overflow-y:auto">
+          <table><thead><tr><th>Yr</th><th>Annual CF</th><th>Rent / wk</th><th>Value</th><th>Equity</th><th>Total wealth</th></tr></thead><tbody id="retTbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="card-title">Wealth accumulation <i class="ii">i<span class="tip">Total wealth = equity (value minus mortgage) plus cumulative net cashflow.</span></i></div>
+        <div class="chart-wrap" style="height:260px"><canvas id="retChart"></canvas></div>
+        <div class="legend">
+          <span><span class="legend-line" style="background:#00823A"></span>Total wealth</span>
+          <span><span class="legend-line" style="background:#d4a900"></span>Equity</span>
+          <span><span class="legend-line" style="background:rgba(150,150,150,0.5)"></span>Purchase price</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Annual cashflow trend <i class="ii">i<span class="tip">How annual net cashflow changes as rent grows at your rental inflation rate and costs grow at your cost inflation rate.</span></i></div>
+        <div class="chart-wrap" style="height:200px"><canvas id="cfTrendChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>This calculator is provided by <a href="https://wre.co.nz" target="_blank">Waikato Real Estate</a> for general information purposes only. It does not constitute financial advice. Always consult a qualified financial adviser before making investment decisions. &nbsp;|&nbsp; WRE management fee 8.25% + GST &nbsp;|&nbsp; Tenant sourcing 1 week's rent + GST</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const GST=1.15,G='#00823A',GL='rgba(0,130,58,0.13)',MU='#9CA3AF',RD='#C0392B',RDL='rgba(192,57,43,0.13)',YE='rgba(212,169,0,0.85)',DK='#39342C';
+let CH={},custN=0;
+
+const DEF_RENOS=[
+  {id:'kitchen',name:'Kitchen refresh',cost:15000,ri:50,on:false},
+  {id:'bathroom',name:'Bathroom renovation',cost:12000,ri:35,on:false},
+  {id:'carpet',name:'New carpet & flooring',cost:6000,ri:25,on:false},
+  {id:'paint',name:'Interior repaint',cost:4000,ri:20,on:false},
+  {id:'heatpump',name:'Heat pump',cost:3500,ri:30,on:false},
+  {id:'deck',name:'Deck / outdoor living',cost:18000,ri:35,on:false},
+  {id:'insulation',name:'Insulation upgrade',cost:4500,ri:25,on:false},
+  {id:'garage',name:'Garage conversion',cost:25000,ri:70,on:false},
+  {id:'landscape',name:'Driveway & landscaping',cost:8000,ri:20,on:false},
+];
+let renos=DEF_RENOS.map(r=>({...r}));
+
+const fmtD=n=>'$'+Math.round(Math.abs(n)).toLocaleString();
+const fmt=n=>(n<0?'-':'')+fmtD(n);
+const fmtK=n=>{const a=Math.abs(n),s=n<0?'-':'';return a>=1e6?s+'$'+(a/1e6).toFixed(2)+'M':a>=1e3?s+'$'+(a/1e3).toFixed(0)+'k':fmt(n)};
+const pct=(n,d=1)=>n.toFixed(d)+'%';
+const gv=id=>parseFloat(document.getElementById(id).value)||0;
+const se=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+const chOpts=()=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmtK(v),color:MU,font:{family:'Manrope',size:10}},grid:{color:'rgba(0,0,0,.05)'},border:{display:false}},x:{ticks:{color:MU,font:{family:'Manrope',size:10}},grid:{display:false},border:{display:false}}}});
+
+function tog(id){
+  const b=document.getElementById(id),a=document.getElementById('a-'+id);
+  if(!b)return;const c=b.classList.toggle('closed');
+  if(a)a.classList.toggle('open',!c);
+}
+
+function showTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');el.classList.add('on');
+  if(name==='growth')renderGrowth();
+  if(name==='stress')renderStress();
+  if(name==='returns')renderReturns();
+  if(name==='reno')calcReno();
+}
+
+function getBase(rwO){
+  const rw=rwO!==undefined?rwO:gv('rentWk');
+  const pp=gv('propPrice'),ma=gv('mortAmt'),ir=gv('intRate')/100,
+    mt=document.getElementById('mortType').value,term=gv('mortTerm'),
+    vac=gv('vacancy'),pm=gv('propMgmt')/100,ts=gv('tenantSrc'),
+    maint=gv('maint'),rates=gv('rates'),ins=gv('insure'),bc=gv('bcorp'),acc=gv('acctg');
+  const annInc=rw*52,vacLoss=rw*vac,effInc=annInc-vacLoss;
+  const pmC=effInc*pm*GST,tsC=rw*ts*GST;
+  let mortA=0,intOnly=0;
+  if(mt==='io'){mortA=ma*ir;intOnly=mortA;}
+  else{const r=ir/12,n=term*12;mortA=n>0?ma*(r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))*12:0;intOnly=ma*ir;}
+  const opC=vacLoss+pmC+tsC+maint+rates+ins+bc+acc;
+  const totC=opC+mortA,net=annInc-totC;
+  return{rw,annInc,vacLoss,pmC,tsC,maint,rates,ins,bc,acc,mortA,intOnly,opC,totC,net,pp,ma,ir,vac,pm,ts};
+}
+
+function calc(){
+  const c=getBase();
+  const pp=gv('propPrice'),ma=gv('mortAmt');
+  const nw=c.net/52,gy=pp>0?c.annInc/pp*100:0,ny=pp>0?c.net/pp*100:0;
+  const vac=gv('vacancy'),pm=gv('propMgmt')/100,ts=gv('tenantSrc');
+  const fixedC=c.maint+c.rates+c.ins+c.bc+c.acc+c.mortA+c.tsC;
+  const denom=52-vac-(52-vac)*pm*GST;
+  const beRent=denom>0?fixedC/denom:0;
+  const dep=pp-ma,lvr=pp>0?ma/pp*100:0,mcr=c.intOnly>0?c.annInc/c.intOnly:0;
+
+  const RENT_G=gv('rentInflation')/100,COST_G=gv('costInflation')/100;
+  const growthR=gv('growthRate')/100,holdY=Math.max(1,Math.round(gv('holdYrs')));
+  const fv=Math.round(pp*Math.pow(1+growthR,holdY)),capG=fv-pp;
+  const mt2=document.getElementById('mortType').value,term2=gv('mortTerm'),ir2=gv('intRate')/100,ma2=gv('mortAmt');
+  let mortBase=mt2==='io'?ma2*ir2:(()=>{const r=ir2/12,n=term2*12;return n>0?ma2*(r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))*12:0})();
+  let cumCF=0;
+  for(let y=1;y<=holdY;y++){
+    const rY=gv('rentWk')*52*Math.pow(1+RENT_G,y-1),vL=gv('rentWk')*Math.pow(1+RENT_G,y-1)*vac;
+    const pM=(rY-vL)*pm*GST,tS=gv('rentWk')*Math.pow(1+RENT_G,y-1)*ts*GST;
+    const oC=(gv('maint')+gv('rates')+gv('insure')+gv('bcorp')+gv('acctg'))*Math.pow(1+COST_G,y-1);
+    cumCF+=rY-vL-pM-tS-oC-mortBase;
+  }
+  const eqExit=Math.max(0,fv-ma),totalW=eqExit+cumCF;
+
+  const hwEl=document.getElementById('h-weekly');
+  hwEl.textContent=(nw>=0?'$':'-$')+Math.abs(Math.round(nw)).toLocaleString()+'/wk';
+  hwEl.className='mc-v'+(nw<0?' neg':'');
+  se('h-wsub',(nw>=0?'Positive':'Negative')+' cashflow');
+  const haEl=document.getElementById('h-annual');
+  haEl.textContent=fmt(c.net);haEl.className='mc-v'+(c.net<0?' neg':' pos');
+  se('h-gy',pct(gy));
+  const hnEl=document.getElementById('h-ny');
+  hnEl.textContent=pct(ny);hnEl.className='mc-v'+(ny<0?' neg':' pos');
+  se('h-be','$'+Math.ceil(beRent)+'/wk');
+
+  se('b-inc',fmt(c.annInc));se('b-vac','−'+fmtD(c.vacLoss));se('b-pm','−'+fmtD(c.pmC));
+  se('b-ts','−'+fmtD(c.tsC));se('b-ma','−'+fmtD(c.maint));se('b-ra','−'+fmtD(c.rates));
+  se('b-in','−'+fmtD(c.ins));se('b-bc','−'+fmtD(c.bc));se('b-ac','−'+fmtD(c.acc));se('b-mo','−'+fmtD(c.mortA));
+  const bnet=document.getElementById('b-net');
+  bnet.textContent=(c.net>=0?'+':'')+fmt(c.net);bnet.style.color=c.net>=0?G:RD;
+  const cfB=document.getElementById('cf-badge');
+  cfB.className='badge '+(c.net>=0?'pos':'neg');cfB.textContent=c.net>=0?'Positive':'Negative';
+
+  se('eq-lvr',pct(lvr,0));se('eq-eq',fmt(dep));se('eq-dep',pct(dep/pp*100,0));
+  se('lvr-lbl',pct(lvr,0));
+  const lb=document.getElementById('lvr-bar');
+  lb.style.width=Math.min(100,lvr)+'%';
+  lb.className='pbar-f'+(lvr>80?' da':lvr>65?' wa':'');
+  se('eq-int',fmt(c.intOnly)+'/yr');se('eq-mcr',mcr.toFixed(2)+'x');se('eq-be2','$'+Math.ceil(beRent)+'/wk');
+
+  se('snap-fv',fmtK(fv));se('snap-cg','+'+fmtK(capG));
+  const scfEl=document.getElementById('snap-cf');
+  scfEl.textContent=(cumCF>=0?'+':'')+fmtK(cumCF);scfEl.style.color=cumCF>=0?G:RD;
+  se('snap-eq',fmtK(eqExit));se('snap-tw','+'+fmtK(totalW));
+
+  calcReno();
+  if(document.getElementById('tab-stress').classList.contains('on'))renderStress();
+  if(document.getElementById('tab-growth').classList.contains('on'))renderGrowth();
+  if(document.getElementById('tab-returns').classList.contains('on'))renderReturns();
+}
+
+function calcReno(){
+  const rw=gv('rentWk'),base=getBase(rw);
+  const act=renos.filter(r=>r.on);
+  const totCost=act.reduce((s,r)=>s+r.cost,0),totRI=act.reduce((s,r)=>s+r.ri,0);
+  const fp=gv('renoPct')/100,fr=gv('renoRate')/100,renoInt=totCost*fp*fr;
+  const impr=getBase(rw+totRI),netImpr=impr.net-renoInt;
+  const xAnn=netImpr-base.net,xWk=xAnn/52,xRent=totRI*52;
+  const payback=xAnn>0?totCost/xAnn:null,roi=totCost>0?xRent/totCost*100:0;
+
+  const xwEl=document.getElementById('rh-xwk');
+  xwEl.textContent=(xWk>=0?'+$':'-$')+Math.abs(Math.round(xWk)).toLocaleString()+'/wk';
+  xwEl.className='mc-v'+(xWk<0?' neg':' pos');
+  se('rh-cost',fmtK(totCost));se('rh-rg','+'+fmtK(xRent)+'/yr');
+  se('rh-pb',payback?payback.toFixed(1)+' yrs':'–');se('rh-roi',roi>0?pct(roi)+' p.a.':'–');
+
+  const bwk=Math.round(base.net/52),iwk=Math.round(netImpr/52);
+  se('r-base-wk',(bwk>=0?'$':'-$')+Math.abs(bwk).toLocaleString());
+  const iwkEl=document.getElementById('r-impr-wk');
+  iwkEl.textContent=(iwk>=0?'$':'-$')+Math.abs(iwk).toLocaleString();
+  iwkEl.style.color=iwk>bwk?G:DK;
+
+  const bd=document.getElementById('reno-bdown');bd.innerHTML='';
+  if(!act.length){bd.innerHTML='<p style="font-size:11px;color:var(--mu);padding:6px 0">Toggle improvements on the left to see impact.</p>';return;}
+  act.forEach(r=>{
+    const ag=r.ri*52,roi2=(ag/r.cost*100).toFixed(0),pb2=(r.cost/ag).toFixed(1);
+    const d=document.createElement('div');d.className='brow';
+    d.innerHTML='<span class="bn" style="flex:1">'+r.name+' <span style="color:var(--mu);font-size:9.5px">· cost '+fmtD(r.cost)+' · ROI '+roi2+'% p.a. · payback '+pb2+' yrs</span></span><span class="bv inc">+$'+r.ri+'/wk</span>';
+    bd.appendChild(d);
+  });
+  if(renoInt>0){const d=document.createElement('div');d.className='brow';d.innerHTML='<span class="bn">Reno loan interest</span><span class="bv cst">−'+fmtD(renoInt)+'/yr</span>';bd.appendChild(d);}
+  const tot=document.createElement('div');tot.className='brow tot';
+  tot.innerHTML='<span class="bn">Net extra annual cashflow</span><span class="bv" style="color:'+(xAnn>=0?G:RD)+';font-size:14px">'+(xAnn>=0?'+':'')+fmt(xAnn)+'/yr</span>';
+  bd.appendChild(tot);
+
+  const rk=document.getElementById('reno-rank');
+  if(!act.length){rk.innerHTML='<p style="font-size:11px;color:var(--mu)">No improvements selected.</p>';return;}
+  const sorted=[...act].sort((a,b)=>(b.ri*52/b.cost)-(a.ri*52/a.cost));
+  let html='<table><thead><tr><th>#</th><th>Improvement</th><th>Cost</th><th>+Rent/wk</th><th>Annual gain</th><th>ROI p.a.</th><th>Payback</th></tr></thead><tbody>';
+  sorted.forEach((r,i)=>{
+    const ag=r.ri*52,roi3=(ag/r.cost*100).toFixed(0),pb3=(r.cost/ag).toFixed(1);
+    html+='<tr><td>'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td>'+r.name+'</td><td>'+fmtD(r.cost)+'</td><td class="g">+$'+r.ri+'</td><td class="g">+'+fmtD(ag)+'/yr</td><td class="g">'+roi3+'%</td><td>'+pb3+' yrs</td></tr>';
+  });
+  rk.innerHTML=html+'</tbody></table>';
+  renos.forEach(r=>{const b=document.getElementById('rb-'+r.id);if(b)b.textContent=r.on?'+$'+r.ri+'/wk · '+(r.ri*52/r.cost*100).toFixed(0)+'% ROI':'+$'+r.ri+'/wk est.';});
+}
+
+function renderRenoList(){
+  const el=document.getElementById('renoList');el.innerHTML='';
+  renos.forEach(r=>{
+    const pb=(r.ri*52/Math.max(r.cost,1)).toFixed(1);
+    const d=document.createElement('div');d.className='ri'+(r.on?' on':'');d.id='ri-'+r.id;
+    d.innerHTML='<div class="rh" onclick="togReno(\''+r.id+'\')"><div class="rtog'+(r.on?' on':'')+'" id="rt-'+r.id+'"></div><div class="rtitle">'+r.name+'</div><div class="rbadge" id="rb-'+r.id+'">+$'+r.ri+'/wk</div></div>'
+      +'<div class="rb"><div class="g2"><div class="field" style="margin:0"><label style="font-size:10px;font-weight:600;color:var(--dk);display:block;margin-bottom:3px">Reno cost</label><div class="iw"><span class="ipre">$</span><input type="number" value="'+r.cost+'" oninput="upRC(\''+r.id+'\',this.value)" onclick="event.stopPropagation()"></div></div>'
+      +'<div class="field" style="margin:0"><label style="font-size:10px;font-weight:600;color:var(--dk);display:block;margin-bottom:3px">Rent increase/wk</label><div class="iw"><span class="ipre">$</span><input type="number" value="'+r.ri+'" oninput="upRI(\''+r.id+'\',this.value)" onclick="event.stopPropagation()"></div></div></div>'
+      +'<div class="rb-stats">Annual gain: <strong>+'+fmtD(r.ri*52)+'/yr</strong> · Payback: <strong>'+pb+' yrs</strong></div></div>';
+    el.appendChild(d);
+  });
+}
+function togReno(id){const r=renos.find(x=>x.id===id);if(!r)return;r.on=!r.on;const i=document.getElementById('ri-'+id),t=document.getElementById('rt-'+id);if(i)i.className='ri'+(r.on?' on':'');if(t)t.className='rtog'+(r.on?' on':'');calcReno();}
+function upRC(id,v){const r=renos.find(x=>x.id===id);if(r){r.cost=parseFloat(v)||0;calcReno();}}
+function upRI(id,v){const r=renos.find(x=>x.id===id);if(r){r.ri=parseFloat(v)||0;calcReno();}}
+function addReno(){custN++;renos.push({id:'c'+custN,name:'Custom improvement '+custN,cost:10000,ri:25,on:true});renderRenoList();calcReno();}
+
+function renderGrowth(){
+  const pp=gv('propPrice'),ma=gv('mortAmt'),rate=gv('growthRate')/100,yrs=Math.max(1,Math.round(gv('holdYrs')));
+  const fv=pp*Math.pow(1+rate,yrs),gain=fv-pp;
+  se('gh-fv',fmtK(fv));se('gh-sub','in '+yrs+' yrs at '+pct(rate*100)+'/yr');
+  se('gh-cg','+'+fmtK(gain));se('gh-tr','+'+pct(gain/pp*100));se('gh-ann',pct(rate*100));se('gh-eq',fmtK(Math.max(0,fv-ma)));
+  const labels=[],vals=[],base=[],eqs=[];
+  for(let y=0;y<=yrs;y++){const pv=Math.round(pp*Math.pow(1+rate,y));labels.push(y===0?'Now':'Yr '+y);vals.push(pv);base.push(Math.round(pp));eqs.push(Math.max(0,pv-ma));}
+  const tb=document.getElementById('growthTbody');tb.innerHTML='';
+  for(let y=0;y<=yrs;y++){const pv=Math.round(pp*Math.pow(1+rate,y)),cg=pv-pp,prev=y>0?Math.round(pp*Math.pow(1+rate,y-1)):pp;
+    const tr=document.createElement('tr');tr.innerHTML='<td>'+(y===0?'Now':'Yr '+y)+'</td><td>'+fmtK(pv)+'</td><td class="'+(y===0?'':cg>=0?'g':'r')+'">'+(y===0?'–':(cg>=0?'+':'')+fmtK(cg))+'</td><td class="g">'+fmtK(Math.max(0,pv-ma))+'</td><td class="'+(y===0?'':'g')+'">'+(y===0?'–':'+'+fmtK(pv-prev))+'</td>';tb.appendChild(tr);}
+  if(CH.growth)CH.growth.destroy();
+  CH.growth=new Chart(document.getElementById('growthChart').getContext('2d'),{type:'line',data:{labels,datasets:[{label:'Value',data:vals,borderColor:G,backgroundColor:GL,fill:true,tension:.35,pointRadius:3,pointBackgroundColor:G,borderWidth:2},{label:'Purchase',data:base,borderColor:'rgba(150,150,150,0.4)',borderDash:[5,4],fill:false,pointRadius:0,borderWidth:1.5},{label:'Equity',data:eqs,borderColor:'#d4a900',fill:false,tension:.35,pointRadius:2,borderWidth:1.5}]},options:chOpts()});
+}
+
+function renderStress(){
+  const c=getBase(),rw=gv('rentWk'),ma=gv('mortAmt'),mt=document.getElementById('mortType').value,term=gv('mortTerm'),ir=gv('intRate')/100;
+  const cfR=rate=>{let m=0;if(mt==='io')m=ma*rate;else{const r=rate/12,n=term*12;m=n>0?ma*(r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))*12:0;}return(c.annInc-c.vacLoss-c.pmC-c.tsC-c.maint-c.rates-c.ins-c.bc-c.acc-m)/52;};
+  const opC2=c.annInc-c.vacLoss-c.pmC-c.tsC-c.maint-c.rates-c.ins-c.bc-c.acc;
+  const beR=ma>0?opC2/ma*100:0,buf=beR-ir*100;
+  const fw=v=>(v>=0?'$':'-$')+Math.abs(Math.round(v)).toLocaleString()+'/wk';
+  se('st-cur',fw(cfR(ir)));se('st-rl','at '+pct(ir*100)+' rate');
+  se('st-p1',fw(cfR(ir+.01)));se('st-p2',fw(cfR(ir+.02)));se('st-p3',fw(cfR(ir+.03)));
+  se('st-ber',pct(beR));se('st-buf',pct(buf));
+  const cfV=wks=>Math.round((c.annInc-rw*wks-c.pmC-c.tsC-c.maint-c.rates-c.ins-c.bc-c.acc-c.mortA)/52);
+  const cfRnt=p=>Math.round((rw*(1-p)*52-rw*(1-p)*gv('vacancy')-rw*(1-p)*52*(gv('propMgmt')/100)*GST-rw*(1-p)*gv('tenantSrc')*GST-c.maint-c.rates-c.ins-c.bc-c.acc-c.mortA)/52);
+  se('sv-2',fw(cfV(2)));se('sv-4',fw(cfV(4)));se('sv-8',fw(cfV(8)));
+  se('sr-5',fw(cfRnt(.05)));se('sr-10',fw(cfRnt(.10)));se('sr-20',fw(cfRnt(.20)));
+  const rr=document.getElementById('risk-rows');rr.innerHTML='';
+  const lvr=gv('propPrice')>0?gv('mortAmt')/gv('propPrice')*100:0;
+  [[,pct(lvr,0),lvr>80?'High risk':'Low risk',lvr>80?'neg':'pos'],
+   [,fw(cfR(ir+.02)),cfR(ir+.02)<0?'Negative':'Positive',cfR(ir+.02)<0?'neg':'pos'],
+   [,fw(cfV(8)),cfV(8)<0?'At risk':'Resilient',cfV(8)<0?'neg':'pos'],
+   [,pct(buf),buf>2?'Good buffer':'Tight',buf>2?'pos':'neg']]
+  .forEach(([l,v,s,cls])=>{const d=document.createElement('div');d.className='brow';d.innerHTML='<span class="bn">'+l+'</span><span style="display:flex;align-items:center;gap:7px"><span class="bv">'+v+'</span><span class="badge '+cls+'">'+s+'</span></span>';rr.appendChild(d);});
+  const rates=[],cfs=[];for(let r=2;r<=12;r+=.5){rates.push(r+'%');cfs.push(Math.round(cfR(r/100)));}
+  if(CH.stress)CH.stress.destroy();
+  CH.stress=new Chart(document.getElementById('stressChart').getContext('2d'),{type:'line',data:{labels:rates,datasets:[{label:'Weekly CF',data:cfs,borderColor:G,backgroundColor:cfs.map(v=>v>=0?GL:RDL),fill:true,tension:.3,pointRadius:3,pointBackgroundColor:cfs.map(v=>v>=0?G:RD),borderWidth:2},{label:'Zero',data:Array(rates.length).fill(0),borderColor:'rgba(150,150,150,.5)',borderDash:[5,4],fill:false,pointRadius:0,borderWidth:1.5}]},options:chOpts()});
+  const scLabels=['Base','Vac 4wk','Vac 8wk','Rent −10%','Rate +2%','Rate +3%'];
+  const scVals=[Math.round(cfR(ir)),cfV(4),cfV(8),cfRnt(.1),Math.round(cfR(ir+.02)),Math.round(cfR(ir+.03))];
+  if(CH.sBar)CH.sBar.destroy();
+  CH.sBar=new Chart(document.getElementById('stressBar').getContext('2d'),{type:'bar',data:{labels:scLabels,datasets:[{label:'Weekly CF',data:scVals,backgroundColor:scVals.map(v=>v>=0?G:RD),borderRadius:4,borderSkipped:false}]},options:chOpts()});
+}
+
+function renderReturns(){
+  const pp=gv('propPrice'),ma=gv('mortAmt'),rw=gv('rentWk'),rate=gv('growthRate')/100,yrs=10;
+  const dep=pp-ma;
+  const RENT_G=gv('rentInflation')/100,COST_G=gv('costInflation')/100;
+  const mt2=document.getElementById('mortType').value,term2=gv('mortTerm'),ir2=gv('intRate')/100;
+  let mortBase=mt2==='io'?ma*ir2:(()=>{const r=ir2/12,n=term2*12;return n>0?ma*(r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1))*12:0})();
+  const vac=gv('vacancy'),pm=gv('propMgmt')/100,ts=gv('tenantSrc');
+  const rows=[],cfCum=[],pvArr=[],eqArr=[],totArr=[],annCFs=[],labels=[],rwArr=[];
+  let cumCF=0,totNet=0;
+  for(let y=1;y<=yrs;y++){
+    const rwY=rw*Math.pow(1+RENT_G,y-1);
+    const rY=rwY*52,vL=rwY*vac;
+    const pM=(rY-vL)*pm*GST,tS=rwY*ts*GST;
+    const oC=(gv('maint')+gv('rates')+gv('insure')+gv('bcorp')+gv('acctg'))*Math.pow(1+COST_G,y-1);
+    const netCF=rY-vL-pM-tS-oC-mortBase;
+    const pv=Math.round(pp*Math.pow(1+rate,y)),eq=Math.max(0,pv-ma);
+    cumCF+=netCF;rows.push({y,netCF,pv,eq,cumCF,rwY});
+    cfCum.push(Math.round(cumCF));pvArr.push(pv);eqArr.push(eq);
+    totArr.push(Math.round(eq+cumCF));annCFs.push(Math.round(netCF));
+    labels.push('Yr '+y);rwArr.push(Math.round(rwY));totNet+=netCF;
+  }
+  const fv=Math.round(pp*Math.pow(1+rate,yrs)),gain=fv-pp;
+  const totalROI=(gain+totNet)/pp*100,coc=dep>0?(gain+totNet)/dep*100:0;
+  const totEl=document.getElementById('tr-tot');totEl.textContent=fmtK(gain+totNet);totEl.className='mc-v pos';
+  se('tr-sub','over '+yrs+' years');se('tr-cg','+'+fmtK(gain));
+  const cfEl=document.getElementById('tr-cf');cfEl.textContent=(totNet>=0?'+':'')+fmtK(totNet);cfEl.className='mc-v'+(totNet>=0?' pos':' neg');
+  se('tr-roi','+'+pct(totalROI));se('tr-coc','+'+pct(coc));
+  const rb=document.getElementById('ret-breakdown');rb.innerHTML='';
+  [['Capital gain ('+yrs+'yr)','+'+fmtK(gain),'g'],
+   ['Net cashflow ('+yrs+'yr)',(totNet>=0?'+':'')+fmtK(totNet),totNet>=0?'g':'r'],
+   ['Total return','+'+fmtK(gain+totNet),'g'],
+   ['ROI on purchase price','+'+pct(totalROI),'g'],
+   ['Cash-on-cash (on deposit)',dep>0?'+'+pct(coc):'N/A','g'],
+   ['Equity at year 10',fmtK(rows[9].eq),'g'],
+   ['Rent at year 10','$'+Math.round(rows[9].rwY)+'/wk','g']]
+  .forEach(([l,v,cls])=>{const d=document.createElement('div');d.className='brow';d.innerHTML='<span class="bn">'+l+'</span><span class="bv '+cls+'">'+v+'</span>';rb.appendChild(d);});
+  const tb=document.getElementById('retTbody');tb.innerHTML='';
+  rows.forEach(r=>{const t2=Math.round(r.eq+r.cumCF);const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r.y+'</td><td class="'+(r.netCF>=0?'g':'r')+'">'+(r.netCF>=0?'+':'')+fmtK(r.netCF)+'</td><td class="g">$'+Math.round(r.rwY)+'/wk</td><td>'+fmtK(r.pv)+'</td><td class="g">'+fmtK(r.eq)+'</td><td class="g">'+fmtK(t2)+'</td>';tb.appendChild(tr);});
+  if(CH.ret)CH.ret.destroy();
+  CH.ret=new Chart(document.getElementById('retChart').getContext('2d'),{type:'line',data:{labels,datasets:[{label:'Total wealth',data:totArr,borderColor:G,backgroundColor:GL,fill:true,tension:.35,pointRadius:3,pointBackgroundColor:G,borderWidth:2},{label:'Equity',data:eqArr,borderColor:'#d4a900',fill:false,tension:.35,pointRadius:2,borderWidth:1.5,borderDash:[4,3]},{label:'Purchase',data:Array(yrs).fill(pp),borderColor:'rgba(150,150,150,.4)',borderDash:[6,4],fill:false,pointRadius:0,borderWidth:1}]},options:chOpts()});
+  if(CH.cfT)CH.cfT.destroy();
+  CH.cfT=new Chart(document.getElementById('cfTrendChart').getContext('2d'),{type:'bar',data:{labels,datasets:[{label:'Annual CF',data:annCFs,backgroundColor:annCFs.map(v=>v>=0?G:RD),borderRadius:4,borderSkipped:false}]},options:chOpts()});
+}
+
+renderRenoList();
+calc();
+</script>
+</body>
+</html>
